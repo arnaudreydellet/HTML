@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML Vault</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f5f4f0; color: #1a1a18; min-height: 100vh; padding: 40px 24px; }
+  .container { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 28px; display: flex; align-items: center; gap: 10px; }
+  h1 .count { color: #aaa; font-weight: 400; font-size: 13px; }
+
+  #drop-zone {
+    border: 1.5px dashed #c8c7c0;
+    border-radius: 12px;
+    background: #fff;
+    padding: 40px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    margin-bottom: 28px;
+  }
+  #drop-zone.over { border-color: #1a1a18; background: #fafaf8; }
+  .drop-icon { font-size: 26px; margin-bottom: 10px; opacity: .4; }
+  .drop-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .drop-sub { font-size: 13px; color: #999; }
+  .drop-sub a { color: #1a1a18; text-decoration: underline; cursor: pointer; }
+  #file-input { display: none; }
+
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #bbb; margin-bottom: 10px; }
+  .file-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .file-row {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #ebe9e4;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: border-color .15s;
+  }
+  .file-row:hover { border-color: #c8c7c0; }
+
+  .file-icon {
+    width: 36px; height: 36px;
+    background: #f5f4f0;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0; margin-top: 1px;
+  }
+
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-size: 14px; font-weight: 500; color: #1a1a18; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+  .file-name:hover { text-decoration: underline; text-decoration-style: dotted; cursor: text; }
+
+  .file-meta { font-size: 12px; color: #aaa; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .tag { background: #f0efeb; color: #999; border-radius: 4px; padding: 1px 6px; font-size: 11px; }
+
+  .history-list { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+  .history-entry { font-size: 11px; color: #c0bfb8; display: flex; align-items: center; gap: 6px; }
+  .history-dot { width: 4px; height: 4px; border-radius: 50%; background: #ddd; flex-shrink: 0; }
+
+  .file-actions { display: flex; gap: 5px; flex-shrink: 0; margin-top: 1px; }
+  .btn-icon {
+    width: 30px; height: 30px;
+    border: 1px solid #ebe9e4;
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #999;
+    transition: all .15s;
+  }
+  .btn-icon:hover { background: #f5f4f0; color: #1a1a18; border-color: #c8c7c0; }
+  .btn-icon.danger:hover { background: #fff5f5; color: #c44; border-color: #fcc; }
+
+  .empty { text-align: center; padding: 32px; color: #ccc; font-size: 14px; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #1a1a18; color: #fff; font-size: 13px; padding: 9px 18px;
+    border-radius: 20px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .file-name-input {
+    font-size: 14px; font-weight: 500; color: #1a1a18;
+    border: none; border-bottom: 1.5px solid #1a1a18;
+    background: transparent; outline: none; width: 100%; font-family: inherit; padding: 0;
+  }
+  .file-title-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+  .file-title-label { font-size: 11px; color: #ccc; flex-shrink: 0; }
+  .file-title-value {
+    font-size: 12px; color: #999; font-style: italic; cursor: text;
+    border-bottom: 1px dashed transparent; transition: border-color .15s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px;
+  }
+  .file-title-value:hover { border-bottom-color: #ccc; color: #666; }
+  .file-title-input {
+    font-size: 12px; color: #1a1a18; font-style: italic;
+    border: none; border-bottom: 1.5px solid #1a1a18;
+    background: transparent; outline: none; font-family: inherit; padding: 0; width: 240px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>HTML Vault <span class="count" id="count-label"></span></h1>
+
+  <div id="drop-zone">
+    <div class="drop-icon">⬡</div>
+    <div class="drop-title">Glisse tes fichiers HTML ici</div>
+    <div class="drop-sub">ou <a onclick="document.getElementById('file-input').click()">clique pour sélectionner</a></div>
+    <input type="file" id="file-input" accept=".html,.htm" multiple>
+  </div>
+
+  <div class="section-title" id="list-label" style="display:none">Fichiers stockés</div>
+  <div class="file-list" id="file-list">
+    <div class="empty">Aucun fichier — glisse tes HTML ici.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'htmlvault_v2';
+let vault = {};
+
+function load() { try { vault = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { vault = {}; } }
+function save() { localStorage.setItem(KEY, JSON.stringify(vault)); }
+
+function ago(ts) {
+  const diff = Math.floor((Date.now() - ts) / 1000);
+  if (diff < 60) return "à l'instant";
+  if (diff < 3600) return `il y a ${Math.floor(diff/60)} min`;
+  if (diff < 86400) return `il y a ${Math.floor(diff/3600)}h`;
+  if (diff < 172800) return 'hier';
+  if (diff < 604800) return `il y a ${Math.floor(diff/86400)} j`;
+  return new Date(ts).toLocaleDateString('fr-FR', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function fsize(b) {
+  if (b < 1024) return b + ' o';
+  if (b < 1048576) return Math.round(b/1024) + ' ko';
+  return (b/1048576).toFixed(1) + ' Mo';
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function render() {
+  const list = document.getElementById('file-list');
+  const label = document.getElementById('list-label');
+  const countLabel = document.getElementById('count-label');
+  const items = Object.values(vault).sort((a,b) => b.addedAt - a.addedAt);
+
+  countLabel.textContent = items.length ? `${items.length} fichier${items.length>1?'s':''}` : '';
+  label.style.display = items.length ? 'block' : 'none';
+
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">Aucun fichier — glisse tes HTML ici.</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(f => {
+    const hist = (f.history || []).slice().reverse().slice(0, 4).map(h => {
+      const icons = { download: '⬇', added: '＋', rename: '✏' };
+      return `<div class="history-entry"><span class="history-dot"></span>${icons[h.type]||'·'} ${esc(h.label)} — ${ago(h.ts)}</div>`;
+    }).join('');
+
+    return `<div class="file-row" id="row-${f.id}">
+      <div class="file-icon">📄</div>
+      <div class="file-info">
+        <div class="file-name" id="name-${f.id}" ondblclick="startRename('${f.id}')" title="Double-clic pour renommer">${esc(f.name)}</div>
+        <div class="file-meta">
+          <span>${fsize(f.size)}</span>
+          <span class="tag">.html</span>
+          <span>ajouté ${ago(f.addedAt)}</span>
+        </div>
+        <div class="file-title-row">
+          <span class="file-title-label">&#60;title&#62;</span>
+          <span class="file-title-value" id="title-${f.id}" onclick="startEditTitle('${f.id}')" title="Cliquer pour modifier le titre HTML">${esc(f.htmlTitle || '(aucun titre)')}</span>
+        </div>
+        ${hist ? `<div class="history-list">${hist}</div>` : ''}
+      </div>
+      <div class="file-actions">
+        <button class="btn-icon" title="Télécharger" onclick="dl('${f.id}')">⬇</button>
+        <button class="btn-icon danger" title="Supprimer" onclick="del('${f.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addFiles(files) {
+  const htmlFiles = Array.from(files).filter(f => f.name.match(/\.html?$/i));
+  if (!htmlFiles.length) { toast('Aucun fichier .html détecté'); return; }
+  let done = 0;
+  htmlFiles.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const id = 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2,5);
+      vault[id] = {
+        id, name: file.name.replace(/\.html?$/i, ''),
+        htmlTitle: extractTitle(e.target.result),
+        code: e.target.result, size: file.size,
+        addedAt: Date.now(),
+        history: [{ type: 'added', label: 'Importé', ts: Date.now() }]
+      };
+      if (++done === htmlFiles.length) { save(); render(); toast(`✓ ${done} fichier${done>1?'s':''} ajouté${done>1?'s':''}`); }
+    };
+    reader.readAsText(file);
+  });
+}
+
+function dl(id) {
+  const f = vault[id]; if (!f) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([f.code], {type:'text/html'}));
+  a.download = f.name + '.html';
+  a.click();
+  f.history.push({ type: 'download', label: 'Téléchargé', ts: Date.now() });
+  save(); render();
+  toast('⬇ ' + f.name + '.html');
+}
+
+function del(id) {
+  const f = vault[id]; if (!f) return;
+  if (!confirm(`Supprimer "${f.name}" ?`)) return;
+  delete vault[id]; save(); render(); toast('Supprimé');
+}
+
+function startRename(id) {
+  const f = vault[id];
+  const nameEl = document.getElementById('name-' + id);
+  const input = document.createElement('input');
+  input.className = 'file-name-input';
+  input.value = f.name;
+  nameEl.replaceWith(input);
+  input.focus(); input.select();
+  function commit() {
+    const v = input.value.trim() || f.name;
+    if (v !== f.name) { f.history.push({ type: 'rename', label: `Renommé en "${v}"`, ts: Date.now() }); f.name = v; save(); }
+    render();
+  }
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = f.name; input.blur(); } });
+}
+
+function extractTitle(html) {
+  const m = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+  return m ? m[1].trim() : '';
+}
+
+function setTitle(html, newTitle) {
+  if (/<title[^>]*>[^<]*<\/title>/i.test(html)) {
+    return html.replace(/(<title[^>]*>)[^<]*(<\/title>)/i, `$1${newTitle}$2`);
+  }
+  // Pas de <title>, on l'insère dans <head>
+  if (/<head[^>]*>/i.test(html)) {
+    return html.replace(/(<head[^>]*>)/i, `$1\n  <title>${newTitle}</title>`);
+  }
+  return html;
+}
+
+function startEditTitle(id) {
+  const f = vault[id];
+  const el = document.getElementById('title-' + id);
+  const input = document.createElement('input');
+  input.className = 'file-title-input';
+  input.value = f.htmlTitle || '';
+  input.placeholder = 'Titre de la page…';
+  el.replaceWith(input);
+  input.focus(); input.select();
+  function commit() {
+    const v = input.value.trim();
+    if (v !== f.htmlTitle) {
+      f.htmlTitle = v;
+      f.code = setTitle(f.code, v);
+      f.size = new Blob([f.code]).size;
+      f.history.push({ type: 'rename', label: `Titre modifié en "${v}"`, ts: Date.now() });
+      save();
+    }
+    render();
+  }
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = f.htmlTitle||''; input.blur(); } });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Drop
+let dc = 0;
+const zone = document.getElementById('drop-zone');
+document.addEventListener('dragenter', e => { if (!e.dataTransfer.types.includes('Files')) return; dc++; zone.classList.add('over'); });
+document.addEventListener('dragleave', () => { if (--dc <= 0) { dc = 0; zone.classList.remove('over'); } });
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); dc = 0; zone.classList.remove('over'); addFiles(e.dataTransfer.files); });
+document.getElementById('file-input').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+
+load(); render();
+</script>
+</body>
+</html>
