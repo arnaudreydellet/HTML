@@ -8,109 +8,130 @@
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Inter', sans-serif; background: #f5f4f0; color: #1a1a18; min-height: 100vh; padding: 40px 24px; }
-  .container { max-width: 660px; margin: 0 auto; }
+  .container { max-width: 680px; margin: 0 auto; }
 
   /* HEADER */
-  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
   .header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; display: flex; align-items: center; gap: 10px; }
-  .header h1 .count { color: #aaa; font-weight: 400; font-size: 13px; }
-  .btn-new-folder {
-    font-size: 13px; font-weight: 500; color: #666;
-    border: 1px solid #ddd; border-radius: 7px;
-    background: #fff; padding: 6px 12px; cursor: pointer;
+  .count { color: #aaa; font-weight: 400; font-size: 13px; }
+  .btn-text {
+    font-size: 13px; font-weight: 500; color: #666; border: 1px solid #ddd;
+    border-radius: 7px; background: #fff; padding: 6px 12px; cursor: pointer;
     display: flex; align-items: center; gap: 5px; transition: all .15s;
   }
-  .btn-new-folder:hover { border-color: #aaa; color: #1a1a18; }
+  .btn-text:hover { border-color: #aaa; color: #1a1a18; }
 
   /* DROP ZONE */
   #drop-zone {
     border: 1.5px dashed #c8c7c0; border-radius: 12px; background: #fff;
-    padding: 36px 24px; text-align: center; cursor: pointer;
+    padding: 32px 24px; text-align: center; cursor: pointer;
     transition: all .2s; margin-bottom: 24px;
   }
   #drop-zone.over { border-color: #1a1a18; background: #fafaf8; }
-  #drop-zone.folder-over { border-color: #4a7cf7; background: #f0f4ff; }
-  .drop-icon { font-size: 24px; margin-bottom: 8px; opacity: .4; }
-  .drop-title { font-size: 15px; font-weight: 500; margin-bottom: 3px; }
+  .drop-icon { font-size: 22px; margin-bottom: 8px; opacity: .4; }
+  .drop-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
   .drop-sub { font-size: 13px; color: #999; }
   .drop-sub a { color: #1a1a18; text-decoration: underline; cursor: pointer; }
   #file-input { display: none; }
 
+  /* TREE */
+  .tree { display: flex; flex-direction: column; gap: 3px; }
+
   /* FOLDER */
-  .folder-block { margin-bottom: 10px; }
+  .folder-wrap { display: flex; flex-direction: column; }
   .folder-header {
-    display: flex; align-items: center; gap: 8px;
-    padding: 10px 14px; background: #fff;
-    border: 1px solid #ebe9e4; border-radius: 10px;
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 12px; background: #fff;
+    border: 1px solid #ebe9e4; border-radius: 9px;
     cursor: pointer; transition: border-color .15s; user-select: none;
+    position: relative;
   }
   .folder-header:hover { border-color: #c8c7c0; }
-  .folder-header.drag-over { border-color: #4a7cf7; background: #f0f4ff; }
-  .folder-chevron { font-size: 11px; color: #bbb; transition: transform .2s; width: 12px; }
-  .folder-chevron.open { transform: rotate(90deg); }
-  .folder-name-display { font-size: 14px; font-weight: 500; flex: 1; }
-  .folder-count { font-size: 12px; color: #bbb; }
-  .folder-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
-  .folder-header:hover .folder-actions { opacity: 1; }
-  .folder-files {
-    margin-top: 4px; margin-left: 16px;
-    display: flex; flex-direction: column; gap: 4px;
-    overflow: hidden;
+  .folder-header.drag-over { border-color: #4a7cf7 !important; background: #f0f4ff !important; }
+  .chevron { font-size: 9px; color: #ccc; transition: transform .18s; width: 10px; flex-shrink: 0; }
+  .chevron.open { transform: rotate(90deg); }
+  .folder-emoji { font-size: 15px; flex-shrink: 0; }
+  .folder-label { font-size: 13px; font-weight: 500; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .folder-meta { font-size: 11px; color: #ccc; white-space: nowrap; }
+  .folder-btns { display: flex; gap: 3px; opacity: 0; transition: opacity .15s; flex-shrink: 0; }
+  .folder-header:hover .folder-btns { opacity: 1; }
+  .mini-btn {
+    width: 24px; height: 24px; border: 1px solid #e8e7e2; border-radius: 5px;
+    background: transparent; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-size: 12px; color: #aaa; transition: all .12s;
   }
-  .folder-files.collapsed { display: none; }
+  .mini-btn:hover { background: #f5f4f0; color: #1a1a18; border-color: #c0bfb8; }
+  .mini-btn.danger:hover { background: #fff5f5; color: #c44; border-color: #fcc; }
+  .mini-btn.add:hover { background: #f0f7ff; color: #4a7cf7; border-color: #c0d8ff; }
+
+  /* FOLDER CHILDREN */
+  .folder-children {
+    margin-top: 3px;
+    margin-left: 20px;
+    display: flex; flex-direction: column; gap: 3px;
+    border-left: 1.5px solid #ece9e4;
+    padding-left: 12px;
+  }
+  .folder-children.collapsed { display: none; }
 
   /* FILE ROW */
   .file-row {
-    background: #fff; border-radius: 9px; border: 1px solid #ebe9e4;
-    padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px;
+    background: #fff; border-radius: 8px; border: 1px solid #ebe9e4;
+    padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px;
     transition: border-color .15s; cursor: grab;
   }
   .file-row:hover { border-color: #c8c7c0; }
-  .file-row.dragging { opacity: .4; cursor: grabbing; }
-  .file-icon { font-size: 15px; flex-shrink: 0; margin-top: 2px; }
+  .file-row.dragging { opacity: .35; cursor: grabbing; }
+  .file-row.drag-target { border-color: #4a7cf7; background: #f0f4ff; }
+  .file-icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
   .file-info { flex: 1; min-width: 0; }
   .file-name {
-    font-size: 14px; font-weight: 500; color: #1a1a18; margin-bottom: 3px;
+    font-size: 13px; font-weight: 500; color: #1a1a18; margin-bottom: 3px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .file-name:hover { text-decoration: underline dotted; cursor: text; }
-  .file-meta { font-size: 11px; color: #bbb; display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
+  .file-meta { font-size: 11px; color: #bbb; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
   .tag { background: #f0efeb; color: #999; border-radius: 3px; padding: 1px 5px; font-size: 10px; }
-  .file-title-row { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+  .file-title-row { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
   .file-title-label { font-size: 10px; color: #ccc; flex-shrink: 0; }
   .file-title-value {
     font-size: 11px; color: #bbb; font-style: italic; cursor: text;
     border-bottom: 1px dashed transparent; transition: border-color .15s;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px;
   }
   .file-title-value:hover { border-bottom-color: #ccc; color: #888; }
-  .history-list { display: flex; flex-direction: column; gap: 2px; }
-  .history-entry { font-size: 10px; color: #d0cfc8; display: flex; align-items: center; gap: 5px; }
-  .history-dot { width: 3px; height: 3px; border-radius: 50%; background: #e0dfd8; flex-shrink: 0; }
-  .file-actions { display: flex; gap: 4px; flex-shrink: 0; margin-top: 1px; }
+  .file-folder-row { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+  .file-folder-label { font-size: 10px; color: #ccc; flex-shrink: 0; }
+  .history-list { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+  .history-entry { font-size: 10px; color: #d0cfc8; display: flex; align-items: center; gap: 4px; }
+  .hdot { width: 3px; height: 3px; border-radius: 50%; background: #e0dfd8; flex-shrink: 0; }
+  .file-actions { display: flex; gap: 3px; flex-shrink: 0; }
   .btn-icon {
-    width: 28px; height: 28px; border: 1px solid #ebe9e4; border-radius: 6px;
+    width: 26px; height: 26px; border: 1px solid #ebe9e4; border-radius: 6px;
     background: transparent; cursor: pointer; display: flex; align-items: center;
-    justify-content: center; font-size: 13px; color: #aaa; transition: all .15s;
+    justify-content: center; font-size: 12px; color: #aaa; transition: all .12s;
   }
   .btn-icon:hover { background: #f5f4f0; color: #1a1a18; border-color: #c8c7c0; }
   .btn-icon.danger:hover { background: #fff5f5; color: #c44; border-color: #fcc; }
 
-  /* UNGROUPED section */
-  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #bbb; margin: 16px 0 8px; }
-  .file-list { display: flex; flex-direction: column; gap: 4px; }
+  /* UNGROUPED */
+  .ungrouped-label { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #ccc; margin: 12px 0 6px; }
 
-  /* INLINE INPUTS */
-  .inline-input {
+  /* MOVE SELECT */
+  .move-select {
+    font-family: inherit; font-size: 10px; color: #999; background: #f5f4f0;
+    border: 1px solid #e0dfd8; border-radius: 4px; padding: 2px 4px; cursor: pointer; outline: none; max-width: 180px;
+  }
+
+  /* INLINE INPUT */
+  .ipt {
     font-family: inherit; border: none; border-bottom: 1.5px solid #1a1a18;
     background: transparent; outline: none; color: #1a1a18; padding: 0;
   }
-  .inline-input.name { font-size: 14px; font-weight: 500; width: 100%; }
-  .inline-input.title { font-size: 11px; font-style: italic; width: 220px; }
-  .inline-input.folder { font-size: 14px; font-weight: 500; flex: 1; }
+  .ipt.name { font-size: 13px; font-weight: 500; width: 100%; }
+  .ipt.title { font-size: 11px; font-style: italic; width: 200px; }
+  .ipt.folder-name { font-size: 13px; font-weight: 500; flex: 1; min-width: 60px; }
 
-  /* EMPTY */
-  .empty { text-align: center; padding: 24px; color: #ccc; font-size: 13px; }
+  .empty { text-align: center; padding: 20px; color: #ccc; font-size: 13px; }
 
   /* TOAST */
   .toast {
@@ -119,20 +140,13 @@
     border-radius: 20px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap;
   }
   .toast.show { opacity: 1; }
-
-  /* MOVE SELECT */
-  .move-select {
-    font-family: inherit; font-size: 11px; color: #888; background: #f5f4f0;
-    border: 1px solid #e0dfd8; border-radius: 5px; padding: 2px 5px; cursor: pointer; outline: none;
-  }
 </style>
 </head>
 <body>
 <div class="container">
-
   <div class="header">
     <h1>HTML Vault <span class="count" id="count-label"></span></h1>
-    <button class="btn-new-folder" onclick="createFolder()">＋ Nouveau dossier</button>
+    <button class="btn-text" onclick="createFolder(null)">📁 Nouveau dossier</button>
   </div>
 
   <div id="drop-zone">
@@ -142,217 +156,232 @@
     <input type="file" id="file-input" accept=".html,.htm" multiple>
   </div>
 
-  <div id="vault-root"></div>
+  <div class="tree" id="tree"></div>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-const KEY = 'htmlvault_v3';
-let state = { files: {}, folders: {}, collapsed: {} };
-// files: { id: { id, name, htmlTitle, code, size, folderId, addedAt, history } }
-// folders: { id: { id, name, createdAt } }
+const KEY = 'htmlvault_v4';
+
+// state.folders: { id: { id, name, parentId, createdAt } }
+// state.files:   { id: { id, name, htmlTitle, code, size, folderId, addedAt, history } }
+// state.open:    { folderId: bool }
+let state = { folders: {}, files: {}, open: {} };
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) state = JSON.parse(raw);
-    // migration depuis v2
-    const old = localStorage.getItem('htmlvault_v2');
-    if (old && !Object.keys(state.files).length) {
-      const oldVault = JSON.parse(old);
-      Object.values(oldVault).forEach(f => { state.files[f.id] = { ...f, folderId: null }; });
+    if (raw) { state = { folders:{}, files:{}, open:{}, ...JSON.parse(raw) }; return; }
+    // migration v3
+    const v3 = localStorage.getItem('htmlvault_v3');
+    if (v3) {
+      const old = JSON.parse(v3);
+      // folders: add parentId=null
+      Object.values(old.folders||{}).forEach(f => { state.folders[f.id] = { ...f, parentId: null }; });
+      state.files = old.files || {};
+      state.open = {};
+      Object.keys(state.folders).forEach(id => state.open[id] = true);
+      save(); return;
+    }
+    // migration v2
+    const v2 = localStorage.getItem('htmlvault_v2');
+    if (v2) {
+      const old = JSON.parse(v2);
+      Object.values(old).forEach(f => { state.files[f.id] = { ...f, folderId: null }; });
       save();
     }
-  } catch { state = { files: {}, folders: {}, collapsed: {} }; }
+  } catch { state = { folders:{}, files:{}, open:{} }; }
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
-
+function uid() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function ago(ts) {
-  const d = Math.floor((Date.now() - ts) / 1000);
+  const d = Math.floor((Date.now()-ts)/1000);
   if (d < 60) return "à l'instant";
-  if (d < 3600) return `il y a ${Math.floor(d/60)} min`;
-  if (d < 86400) return `il y a ${Math.floor(d/3600)}h`;
+  if (d < 3600) return `${Math.floor(d/60)} min`;
+  if (d < 86400) return `${Math.floor(d/3600)}h`;
   if (d < 172800) return 'hier';
-  if (d < 604800) return `il y a ${Math.floor(d/86400)} j`;
-  return new Date(ts).toLocaleDateString('fr-FR', {day:'2-digit', month:'short', year:'numeric'});
+  if (d < 604800) return `${Math.floor(d/86400)} j`;
+  return new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
 }
 function fsize(b) {
-  if (b < 1024) return b + ' o';
-  if (b < 1048576) return Math.round(b/1024) + ' ko';
-  return (b/1048576).toFixed(1) + ' Mo';
-}
-function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function uid() { return 'x_' + Date.now() + '_' + Math.random().toString(36).slice(2,5); }
-
-function folderOptions(currentFolderId) {
-  const folders = Object.values(state.folders).sort((a,b) => a.name.localeCompare(b.name));
-  return `<option value="">— Sans dossier</option>` +
-    folders.map(f => `<option value="${f.id}" ${f.id === currentFolderId ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
+  if (b<1024) return b+'o'; if (b<1048576) return Math.round(b/1024)+'ko'; return (b/1048576).toFixed(1)+'Mo';
 }
 
-function fileCard(f) {
-  const hist = (f.history||[]).slice().reverse().slice(0,3).map(h => {
-    const ic = {download:'⬇', added:'＋', rename:'✏', title:'✏'}[h.type]||'·';
-    return `<div class="history-entry"><span class="history-dot"></span>${ic} ${esc(h.label)} — ${ago(h.ts)}</div>`;
-  }).join('');
+// Build flat list of folder options (with depth indent)
+function folderOptionsHTML(currentFolderId, excludeId) {
+  let opts = '<option value="">— Sans dossier</option>';
+  function walk(parentId, depth) {
+    Object.values(state.folders)
+      .filter(f => f.parentId === parentId)
+      .sort((a,b) => a.name.localeCompare(b.name))
+      .forEach(f => {
+        if (f.id === excludeId) return; // prevent moving folder into itself
+        const indent = '　'.repeat(depth);
+        opts += `<option value="${f.id}" ${f.id === currentFolderId ? 'selected':''}>${indent}📁 ${esc(f.name)}</option>`;
+        walk(f.id, depth+1);
+      });
+  }
+  walk(null, 0);
+  return opts;
+}
 
-  return `<div class="file-row" id="row-${f.id}" draggable="true"
-    ondragstart="onFileDragStart(event,'${f.id}')"
-    ondragend="onFileDragEnd(event,'${f.id}')">
-    <div class="file-icon">📄</div>
-    <div class="file-info">
-      <div class="file-name" id="name-${f.id}" ondblclick="startRename('${f.id}')">${esc(f.name)}</div>
-      <div class="file-meta">
-        <span>${fsize(f.size)}</span><span class="tag">.html</span><span>ajouté ${ago(f.addedAt)}</span>
+// Recursive: collect all descendant folder ids
+function descendants(folderId) {
+  const res = [];
+  function walk(id) {
+    Object.values(state.folders).filter(f => f.parentId === id).forEach(f => { res.push(f.id); walk(f.id); });
+  }
+  walk(folderId);
+  return res;
+}
+
+// Count files recursively inside a folder
+function countFilesInFolder(folderId) {
+  const ids = [folderId, ...descendants(folderId)];
+  return Object.values(state.files).filter(f => ids.includes(f.folderId)).length;
+}
+
+// ── RENDER ──
+function render() {
+  const allFiles = Object.values(state.files);
+  document.getElementById('count-label').textContent = allFiles.length ? `${allFiles.length} fichier${allFiles.length>1?'s':''}` : '';
+
+  const tree = document.getElementById('tree');
+  tree.innerHTML = renderLevel(null);
+
+  // Ungrouped files
+  const ungrouped = allFiles.filter(f => !f.folderId).sort((a,b) => b.addedAt - a.addedAt);
+  const hasFolders = Object.keys(state.folders).length > 0;
+  if (ungrouped.length) {
+    if (hasFolders) {
+      const lbl = document.createElement('div'); lbl.className = 'ungrouped-label'; lbl.textContent = 'Sans dossier';
+      tree.appendChild(lbl);
+    }
+    const ul = document.createElement('div'); ul.className = 'tree'; ul.style.gap = '3px';
+    ul.innerHTML = ungrouped.map(renderFile).join('');
+    tree.appendChild(ul);
+  }
+  if (!allFiles.length && !Object.keys(state.folders).length) {
+    tree.innerHTML = '<div class="empty">Aucun fichier — glisse tes HTML ici.</div>';
+  }
+}
+
+function renderLevel(parentId) {
+  const folders = Object.values(state.folders)
+    .filter(f => f.parentId === parentId)
+    .sort((a,b) => a.name.localeCompare(b.name));
+  return folders.map(renderFolder).join('');
+}
+
+function renderFolder(folder) {
+  const isOpen = !!state.open[folder.id];
+  const filesHere = Object.values(state.files).filter(f => f.folderId === folder.id).sort((a,b) => b.addedAt - a.addedAt);
+  const totalFiles = countFilesInFolder(folder.id);
+  const subfolders = Object.values(state.folders).filter(f => f.parentId === folder.id);
+  const hasChildren = filesHere.length > 0 || subfolders.length > 0;
+
+  const childrenHTML = isOpen ? `
+    ${renderLevel(folder.id)}
+    ${filesHere.map(renderFile).join('')}
+    ${!hasChildren ? '<div class="empty" style="padding:10px 6px;font-size:11px">Dossier vide</div>' : ''}
+  ` : '';
+
+  return `
+  <div class="folder-wrap" id="fw-${folder.id}">
+    <div class="folder-header" id="fh-${folder.id}"
+      onclick="toggleFolder('${folder.id}')"
+      ondragover="onFolderOver(event,'${folder.id}')"
+      ondragleave="onFolderLeave(event,'${folder.id}')"
+      ondrop="onFolderDrop(event,'${folder.id}')">
+      <span class="chevron ${isOpen?'open':''}">▶</span>
+      <span class="folder-emoji">📁</span>
+      <span class="folder-label" id="flabel-${folder.id}" ondblclick="event.stopPropagation();renameFolder('${folder.id}')">${esc(folder.name)}</span>
+      <span class="folder-meta">${totalFiles} fichier${totalFiles>1?'s':''}</span>
+      <div class="folder-btns" onclick="event.stopPropagation()">
+        <button class="mini-btn add" title="Nouveau sous-dossier" onclick="createFolder('${folder.id}')">＋</button>
+        <button class="mini-btn danger" title="Supprimer" onclick="delFolder('${folder.id}')">✕</button>
       </div>
-      <div class="file-title-row">
-        <span class="file-title-label">&lt;title&gt;</span>
-        <span class="file-title-value" id="title-${f.id}" onclick="startEditTitle('${f.id}')">${esc(f.htmlTitle||'(aucun titre)')}</span>
-      </div>
-      <div class="file-meta" style="margin-top:4px">
-        <span style="color:#bbb;font-size:10px">Dossier :</span>
-        <select class="move-select" onchange="moveFile('${f.id}', this.value)">${folderOptions(f.folderId||null)}</select>
-      </div>
-      ${hist ? `<div class="history-list">${hist}</div>` : ''}
     </div>
-    <div class="file-actions">
-      <button class="btn-icon" title="Télécharger" onclick="dl('${f.id}')">⬇</button>
-      <button class="btn-icon danger" title="Supprimer" onclick="del('${f.id}')">✕</button>
+    <div class="folder-children ${isOpen?'':'collapsed'}" id="fc-${folder.id}">
+      ${childrenHTML}
     </div>
   </div>`;
 }
 
-function render() {
-  const root = document.getElementById('vault-root');
-  const allFiles = Object.values(state.files);
-  const allFolders = Object.values(state.folders).sort((a,b) => a.name.localeCompare(b.name));
-  const total = allFiles.length;
+function renderFile(f) {
+  const hist = (f.history||[]).slice().reverse().slice(0,3)
+    .map(h => `<div class="history-entry"><span class="hdot"></span>${{download:'⬇',added:'＋',rename:'✏',title:'✏'}[h.type]||'·'} ${esc(h.label)} — ${ago(h.ts)}</div>`).join('');
 
-  document.getElementById('count-label').textContent = total ? `${total} fichier${total>1?'s':''}` : '';
-
-  let html = '';
-
-  // Dossiers
-  allFolders.forEach(folder => {
-    const files = allFiles.filter(f => f.folderId === folder.id).sort((a,b) => b.addedAt - a.addedAt);
-    const isOpen = !state.collapsed[folder.id];
-    html += `
-    <div class="folder-block" id="folder-${folder.id}">
-      <div class="folder-header ${isOpen ? '' : ''}"
-        onclick="toggleFolder('${folder.id}')"
-        ondragover="onFolderDragOver(event,'${folder.id}')"
-        ondragleave="onFolderDragLeave(event,'${folder.id}')"
-        ondrop="onFolderDrop(event,'${folder.id}')">
-        <span class="folder-chevron ${isOpen ? 'open' : ''}">▶</span>
-        <span style="font-size:16px">📁</span>
-        <span class="folder-name-display" id="fname-${folder.id}" ondblclick="event.stopPropagation();startRenameFolder('${folder.id}')">${esc(folder.name)}</span>
-        <span class="folder-count">${files.length} fichier${files.length>1?'s':''}</span>
-        <div class="folder-actions" onclick="event.stopPropagation()">
-          <button class="btn-icon danger" title="Supprimer le dossier" onclick="delFolder('${folder.id}')">✕</button>
-        </div>
+  return `<div class="file-row" id="fr-${f.id}" draggable="true"
+    ondragstart="onFileDragStart(event,'${f.id}')" ondragend="onFileDragEnd(event,'${f.id}')">
+    <div class="file-icon">📄</div>
+    <div class="file-info">
+      <div class="file-name" id="fn-${f.id}" ondblclick="renameFile('${f.id}')">${esc(f.name)}</div>
+      <div class="file-meta"><span>${fsize(f.size)}</span><span class="tag">.html</span><span>${ago(f.addedAt)}</span></div>
+      <div class="file-title-row">
+        <span class="file-title-label">&lt;title&gt;</span>
+        <span class="file-title-value" id="ft-${f.id}" onclick="editTitle('${f.id}')">${esc(f.htmlTitle||'(aucun titre)')}</span>
       </div>
-      <div class="folder-files ${isOpen ? '' : 'collapsed'}" id="ffiles-${folder.id}">
-        ${files.length ? files.map(fileCard).join('') : '<div class="empty" style="padding:12px 8px;font-size:12px">Dossier vide — glisse des fichiers ici</div>'}
+      <div class="file-folder-row">
+        <span class="file-folder-label">📁</span>
+        <select class="move-select" onchange="moveFile('${f.id}',this.value)" onclick="event.stopPropagation()">${folderOptionsHTML(f.folderId||null, null)}</select>
       </div>
-    </div>`;
-  });
-
-  // Fichiers sans dossier
-  const ungrouped = allFiles.filter(f => !f.folderId).sort((a,b) => b.addedAt - a.addedAt);
-  if (allFolders.length && ungrouped.length) {
-    html += `<div class="section-title">Sans dossier</div>`;
-  }
-  if (ungrouped.length) {
-    html += `<div class="file-list">${ungrouped.map(fileCard).join('')}</div>`;
-  }
-  if (!total) {
-    html = '<div class="empty">Aucun fichier — glisse tes HTML ici.</div>';
-  }
-
-  root.innerHTML = html;
+      ${hist ? `<div class="history-list">${hist}</div>` : ''}
+    </div>
+    <div class="file-actions">
+      <button class="btn-icon" onclick="dl('${f.id}')" title="Télécharger">⬇</button>
+      <button class="btn-icon danger" onclick="delFile('${f.id}')" title="Supprimer">✕</button>
+    </div>
+  </div>`;
 }
 
 // ── FOLDER ACTIONS ──
-function createFolder() {
-  const name = prompt('Nom du dossier :');
+function createFolder(parentId) {
+  const name = prompt(parentId ? 'Nom du sous-dossier :' : 'Nom du dossier :');
   if (!name || !name.trim()) return;
   const id = uid();
-  state.folders[id] = { id, name: name.trim(), createdAt: Date.now() };
+  state.folders[id] = { id, name: name.trim(), parentId: parentId || null, createdAt: Date.now() };
+  state.open[id] = true;
+  // auto-open parent
+  if (parentId) state.open[parentId] = true;
   save(); render();
-  toast('📁 Dossier "' + name.trim() + '" créé');
+  toast('📁 "' + name.trim() + '" créé');
 }
 
 function toggleFolder(id) {
-  state.collapsed[id] = !state.collapsed[id];
+  state.open[id] = !state.open[id];
   save(); render();
 }
 
-function delFolder(id) {
+function renameFolder(id) {
   const folder = state.folders[id];
-  if (!folder) return;
-  const count = Object.values(state.files).filter(f => f.folderId === id).length;
-  const msg = count
-    ? `Supprimer le dossier "${folder.name}" ?\nLes ${count} fichier(s) seront déplacés hors du dossier.`
-    : `Supprimer le dossier "${folder.name}" ?`;
-  if (!confirm(msg)) return;
-  Object.values(state.files).forEach(f => { if (f.folderId === id) f.folderId = null; });
-  delete state.folders[id];
-  save(); render(); toast('Dossier supprimé');
-}
-
-function startRenameFolder(id) {
-  const folder = state.folders[id];
-  const el = document.getElementById('fname-' + id);
+  const el = document.getElementById('flabel-' + id);
   const input = document.createElement('input');
-  input.className = 'inline-input folder';
-  input.value = folder.name;
-  el.replaceWith(input);
-  input.focus(); input.select();
+  input.className = 'ipt folder-name'; input.value = folder.name;
+  el.replaceWith(input); input.focus(); input.select();
   function commit() {
     const v = input.value.trim() || folder.name;
     folder.name = v; save(); render();
   }
   input.addEventListener('blur', commit);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = folder.name; input.blur(); } });
+  input.addEventListener('keydown', e => { if (e.key==='Enter') input.blur(); if (e.key==='Escape') { input.value=folder.name; input.blur(); } });
   input.addEventListener('click', e => e.stopPropagation());
 }
 
-function moveFile(fileId, folderId) {
-  const f = state.files[fileId];
-  if (!f) return;
-  f.folderId = folderId || null;
-  f.history.push({ type: 'rename', label: folderId ? `Déplacé dans "${state.folders[folderId]?.name}"` : 'Retiré du dossier', ts: Date.now() });
-  save(); render();
-  toast(folderId ? `Déplacé dans "${state.folders[folderId]?.name}"` : 'Retiré du dossier');
-}
-
-// ── DRAG & DROP FILES INTO FOLDERS ──
-let draggingFileId = null;
-function onFileDragStart(e, id) {
-  draggingFileId = id;
-  e.dataTransfer.effectAllowed = 'move';
-  setTimeout(() => { const el = document.getElementById('row-' + id); if (el) el.classList.add('dragging'); }, 0);
-}
-function onFileDragEnd(e, id) {
-  draggingFileId = null;
-  const el = document.getElementById('row-' + id); if (el) el.classList.remove('dragging');
-  document.querySelectorAll('.folder-header').forEach(h => h.classList.remove('drag-over'));
-}
-function onFolderDragOver(e, folderId) {
-  if (!draggingFileId) return;
-  e.preventDefault(); e.stopPropagation();
-  e.currentTarget.classList.add('drag-over');
-}
-function onFolderDragLeave(e, folderId) {
-  e.currentTarget.classList.remove('drag-over');
-}
-function onFolderDrop(e, folderId) {
-  e.preventDefault(); e.stopPropagation();
-  e.currentTarget.classList.remove('drag-over');
-  if (!draggingFileId) return;
-  moveFile(draggingFileId, folderId);
-  draggingFileId = null;
+function delFolder(id) {
+  const folder = state.folders[id];
+  const desc = descendants(id);
+  const allIds = [id, ...desc];
+  const fileCount = Object.values(state.files).filter(f => allIds.includes(f.folderId)).length;
+  const subCount = desc.length;
+  let msg = `Supprimer "${folder.name}" ?`;
+  if (subCount) msg += `\n${subCount} sous-dossier(s) supprimé(s).`;
+  if (fileCount) msg += `\n${fileCount} fichier(s) déplacé(s) hors dossier.`;
+  if (!confirm(msg)) return;
+  allIds.forEach(fid => delete state.folders[fid]);
+  Object.values(state.files).forEach(f => { if (allIds.includes(f.folderId)) f.folderId = null; });
+  save(); render(); toast('Dossier supprimé');
 }
 
 // ── FILE ACTIONS ──
@@ -365,11 +394,11 @@ function addFiles(files) {
     reader.onload = e => {
       const id = uid();
       state.files[id] = {
-        id, name: file.name.replace(/\.html?$/i, ''),
+        id, name: file.name.replace(/\.html?$/i,''),
         htmlTitle: extractTitle(e.target.result),
         code: e.target.result, size: file.size,
         folderId: null, addedAt: Date.now(),
-        history: [{ type: 'added', label: 'Importé', ts: Date.now() }]
+        history: [{ type:'added', label:'Importé', ts:Date.now() }]
       };
       if (++done === htmlFiles.length) { save(); render(); toast(`✓ ${done} fichier${done>1?'s':''} ajouté${done>1?'s':''}`); }
     };
@@ -377,81 +406,120 @@ function addFiles(files) {
   });
 }
 
+function moveFile(fileId, folderId) {
+  const f = state.files[fileId]; if (!f) return;
+  const dest = folderId ? state.folders[folderId] : null;
+  f.folderId = folderId || null;
+  f.history.push({ type:'rename', label: dest ? `Déplacé dans "${dest.name}"` : 'Retiré du dossier', ts:Date.now() });
+  // auto-open destination
+  if (folderId) state.open[folderId] = true;
+  save(); render();
+  toast(dest ? `Déplacé dans "${dest.name}"` : 'Retiré du dossier');
+}
+
 function dl(id) {
   const f = state.files[id]; if (!f) return;
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([f.code], {type:'text/html'}));
-  a.download = f.name + '.html'; a.click();
-  f.history.push({ type: 'download', label: 'Téléchargé', ts: Date.now() });
-  save(); render(); toast('⬇ ' + f.name + '.html');
+  a.href = URL.createObjectURL(new Blob([f.code],{type:'text/html'}));
+  a.download = f.name+'.html'; a.click();
+  f.history.push({type:'download',label:'Téléchargé',ts:Date.now()});
+  save(); render(); toast('⬇ '+f.name+'.html');
 }
 
-function del(id) {
+function delFile(id) {
   const f = state.files[id]; if (!f) return;
   if (!confirm(`Supprimer "${f.name}" ?`)) return;
   delete state.files[id]; save(); render(); toast('Supprimé');
 }
 
-function startRename(id) {
+function renameFile(id) {
   const f = state.files[id];
-  const el = document.getElementById('name-' + id);
+  const el = document.getElementById('fn-'+id);
   const input = document.createElement('input');
-  input.className = 'inline-input name'; input.value = f.name;
+  input.className='ipt name'; input.value=f.name;
   el.replaceWith(input); input.focus(); input.select();
   function commit() {
-    const v = input.value.trim() || f.name;
-    if (v !== f.name) { f.history.push({ type: 'rename', label: `Renommé en "${v}"`, ts: Date.now() }); f.name = v; save(); }
+    const v = input.value.trim()||f.name;
+    if (v!==f.name) { f.history.push({type:'rename',label:`Renommé en "${v}"`,ts:Date.now()}); f.name=v; save(); }
     render();
   }
   input.addEventListener('blur', commit);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = f.name; input.blur(); } });
+  input.addEventListener('keydown', e => { if (e.key==='Enter') input.blur(); if (e.key==='Escape'){input.value=f.name;input.blur();} });
 }
 
-function extractTitle(html) {
-  const m = html.match(/<title[^>]*>([^<]*)<\/title>/i);
-  return m ? m[1].trim() : '';
-}
-function setTitle(html, t) {
-  if (/<title[^>]*>[^<]*<\/title>/i.test(html)) return html.replace(/(<title[^>]*>)[^<]*(<\/title>)/i, `$1${t}$2`);
-  if (/<head[^>]*>/i.test(html)) return html.replace(/(<head[^>]*>)/i, `$1\n  <title>${t}</title>`);
+function extractTitle(html) { const m=html.match(/<title[^>]*>([^<]*)<\/title>/i); return m?m[1].trim():''; }
+function setTitle(html,t) {
+  if (/<title[^>]*>[^<]*<\/title>/i.test(html)) return html.replace(/(<title[^>]*>)[^<]*(<\/title>)/i,`$1${t}$2`);
+  if (/<head[^>]*>/i.test(html)) return html.replace(/(<head[^>]*>)/i,`$1\n  <title>${t}</title>`);
   return html;
 }
-
-function startEditTitle(id) {
+function editTitle(id) {
   const f = state.files[id];
-  const el = document.getElementById('title-' + id);
+  const el = document.getElementById('ft-'+id);
   const input = document.createElement('input');
-  input.className = 'inline-input title'; input.value = f.htmlTitle || ''; input.placeholder = 'Titre…';
+  input.className='ipt title'; input.value=f.htmlTitle||''; input.placeholder='Titre…';
   el.replaceWith(input); input.focus(); input.select();
   function commit() {
     const v = input.value.trim();
-    if (v !== f.htmlTitle) {
-      f.htmlTitle = v; f.code = setTitle(f.code, v); f.size = new Blob([f.code]).size;
-      f.history.push({ type: 'title', label: `Titre → "${v}"`, ts: Date.now() }); save();
+    if (v!==f.htmlTitle) {
+      f.htmlTitle=v; f.code=setTitle(f.code,v); f.size=new Blob([f.code]).size;
+      f.history.push({type:'title',label:`Titre → "${v}"`,ts:Date.now()}); save();
     }
     render();
   }
   input.addEventListener('blur', commit);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = f.htmlTitle||''; input.blur(); } });
+  input.addEventListener('keydown', e => { if (e.key==='Enter') input.blur(); if (e.key==='Escape'){input.value=f.htmlTitle||'';input.blur();} });
 }
 
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
+// ── DRAG & DROP (fichiers entre dossiers) ──
+let dragging = null; // { type: 'file'|'folder', id }
+
+function onFileDragStart(e, id) {
+  dragging = { type:'file', id };
+  e.dataTransfer.effectAllowed = 'move';
+  setTimeout(() => { const el=document.getElementById('fr-'+id); if(el) el.classList.add('dragging'); }, 0);
+}
+function onFileDragEnd(e, id) {
+  dragging = null;
+  const el=document.getElementById('fr-'+id); if(el) el.classList.remove('dragging');
+  document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+}
+function onFolderOver(e, folderId) {
+  if (!dragging) return;
+  e.preventDefault(); e.stopPropagation();
+  document.getElementById('fh-'+folderId)?.classList.add('drag-over');
+}
+function onFolderLeave(e, folderId) {
+  document.getElementById('fh-'+folderId)?.classList.remove('drag-over');
+}
+function onFolderDrop(e, folderId) {
+  e.preventDefault(); e.stopPropagation();
+  document.getElementById('fh-'+folderId)?.classList.remove('drag-over');
+  if (!dragging) return;
+  if (dragging.type === 'file') moveFile(dragging.id, folderId);
+  dragging = null;
 }
 
-// Drop zone (fichiers depuis l'OS)
+// Drop zone (depuis OS)
 let dc = 0;
 const zone = document.getElementById('drop-zone');
-document.addEventListener('dragenter', e => { if (!e.dataTransfer.types.includes('Files')) return; dc++; zone.classList.add('over'); });
-document.addEventListener('dragleave', () => { if (--dc <= 0) { dc = 0; zone.classList.remove('over'); } });
+document.addEventListener('dragenter', e => {
+  if (!e.dataTransfer.types.includes('Files')) return;
+  dc++; zone.classList.add('over');
+});
+document.addEventListener('dragleave', () => { if (--dc<=0){dc=0;zone.classList.remove('over');} });
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => {
-  e.preventDefault(); dc = 0; zone.classList.remove('over');
+  e.preventDefault(); dc=0; zone.classList.remove('over');
   if (e.dataTransfer.types.includes('Files')) addFiles(e.dataTransfer.files);
 });
-document.getElementById('file-input').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+document.getElementById('file-input').addEventListener('change', e => { addFiles(e.target.files); e.target.value=''; });
+
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
 
 load(); render();
 </script>
